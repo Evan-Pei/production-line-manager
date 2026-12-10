@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生產線下線管理系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        button.secondary:hover {
+            background: #dee2e6;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        button.danger:hover {
+            background: #c82333;
+            box-shadow: 0 10px 20px rgba(220, 53, 69, 0.3);
+        }
+
+        .steps-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .step-item {
+            background: #fff;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: box-shadow 0.2s;
+        }
+
+        .step-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .step-info {
+            flex: 1;
+        }
+
+        .step-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .step-cycle {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .step-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .step-actions button {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            flex: none;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .timeline {
+            margin-top: 30px;
+        }
+
+        .timeline-item {
+            padding: 15px;
+            background: white;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .timeline-item.completed {
+            border-left-color: #28a745;
+        }
+
+        .timeline-item.in-progress {
+            border-left-color: #ffc107;
+        }
+
+        .timeline-item.pending {
+            border-left-color: #dc3545;
+        }
+
+        .timeline-header {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeline-info {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-in-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-pending {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            line-height: 1.8;
+        }
+
+        .summary-label {
+            opacity: 0.9;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #28a745;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏭 生產線下線管理系統</h1>
+            <p>根據站點Cycle Time和投入量，精確計算完成時間</p>
+        </header>
+
+        <div class="content">
+            <!-- 左側：配置部分 -->
+            <div>
+                <!-- 製程配置 -->
+                <section>
+                    <h2>⚙️ 製程配置</h2>
+                    
+                    <div class="form-group">
+                        <label>製程名稱</label>
+                        <input type="text" id="processName" placeholder="例：PCB組裝製程" value="PCB組裝製程">
+                    </div>
+
+                    <div class="form-group">
+                        <label>投入數量 (件)</label>
+                        <input type="number" id="inputQuantity" placeholder="例：100" value="100" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>投入時間</label>
+                        <input type="datetime-local" id="inputTime" value="">
+                    </div>
+
+                    <div class="button-group">
+                        <button onclick="app.addStep()">+ 新增站點</button>
+                    </div>
+                </section>
+
+                <!-- 製程站點管理 -->
+                <section style="margin-top: 20px;">
+                    <h2>📍 製程站點列表</h2>
+                    <div id="stepsList" class="steps-container">
+                        <div class="empty-state">尚未新增站點</div>
+                    </div>
+                </section>
+
+                <!-- 操作按鈕 -->
+                <div class="button-group" style="margin-top: 20px;">
+                    <button onclick="app.saveProcess()">💾 保存配置</button>
+                    <button class="secondary" onclick="app.loadSampleData()">📋 載入範例</button>
+                    <button class="danger" onclick="app.clearAll()">🗑️ 清空全部</button>
+                </div>
+            </div>
+
+            <!-- 右側：結果顯示部分 -->
+            <div>
+                <!-- 製程列表 -->
+                <section>
+                    <h2>📊 已保存的製程</h2>
+                    <div id="processList" class="table-container">
+                        <div class="empty-state">尚未保存任何製程</div>
+                    </div>
+                </section>
+
+                <!-- 結果顯示 -->
+                <section style="margin-top: 20px;">
+                    <h2>📈 製程時間表</h2>
+                    <div id="resultContainer">
+                        <div class="empty-state">請先保存配置並選擇製程</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            processes: [],
+            currentProcess: null,
+            tempSteps: [],
+
+            init() {
+                this.loadProcesses();
+                this.setDefaultDateTime();
+                this.render();
+            },
+
+            setDefaultDateTime() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                document.getElementById('inputTime').value = `${year}-${month}-${day}T${hours}:${minutes}`;
+            },
+
+            addStep() {
+                const stepName = prompt('請輸入站點名稱:', '新站點');
+                if (!stepName) return;
+
+                const cycleTime = prompt('請輸入 Cycle Time (分鐘):', '10');
+                if (!cycleTime) return;
+
+                this.tempSteps.push({
+                    id: Date.now(),
+                    name: stepName,
+                    cycle_time: parseFloat(cycleTime)
+                });
+
+                this.render();
+            },
+
+            removeStep(stepId) {
+                this.tempSteps = this.tempSteps.filter(s => s.id !== stepId);
+                this.render();
+            },
+
+            saveProcess() {
+                const name = document.getElementById('processName').value;
+                const quantity = parseInt(document.getElementById('inputQuantity').value);
+                const inputTime = document.getElementById('inputTime').value;
+
+                if (!name || !quantity || !inputTime || this.tempSteps.length === 0) {
+                    alert('請填寫所有必填欄位並至少新增一個站點');
+                    return;
+                }
+
+                const process = {
+                    id: Date.now(),
+                    name,
+                    input_quantity: quantity,
+                    input_time: new Date(inputTime),
+                    steps: JSON.parse(JSON.stringify(this.tempSteps)),
+                    created_at: new Date()
+                };
+
+                this.processes.unshift(process);
+                this.saveToLocalStorage();
+                alert('✅ 配置已保存');
+                this.render();
+            },
+
+            calculateTimeline(process) {
+                const timeline = [];
+                let currentTime = new Date(process.input_time);
+
+                for (let i = 0; i < process.steps.length; i++) {
+                    const step = process.steps[i];
+                    const cycleTime = step.cycle_time || 0;
+
+                    const stepStartTime = new Date(currentTime);
+                    const stepDuration = cycleTime * process.input_quantity;
+                    const stepEndTime = new Date(stepStartTime.getTime() + stepDuration * 60000);
+
+                    timeline.push({
+                        step_index: i + 1,
+                        step_name: step.name,
+                        cycle_time: cycleTime,
+                        quantity: process.input_quantity,
+                        start_time: stepStartTime,
+                        end_time: stepEndTime,
+                        duration_minutes: stepDuration,
+                        duration_hours: (stepDuration / 60).toFixed(2),
+                        duration_days: (stepDuration / 1440).toFixed(2)
+                    });
+
+                    currentTime = stepEndTime;
+                }
+
+                return {
+                    input_time: process.input_time,
+                    input_quantity: process.input_quantity,
+                    steps: timeline,
+                    completion_time: timeline[timeline.length - 1]?.end_time,
+                    total_duration_minutes: timeline.reduce((sum, s) => sum + s.duration_minutes, 0),
+                    total_duration_hours: (timeline.reduce((sum, s) => sum + s.duration_minutes, 0) / 60).toFixed(2),
+                    total_duration_days: (timeline.reduce((sum, s) => sum + s.duration_minutes, 0) / 1440).toFixed(2)
+                };
+            },
+
+            selectProcess(processId) {
+                this.currentProcess = this.processes.find(p => p.id === processId);
+                this.render();
+            },
+
+            deleteProcess(processId) {
+                if (confirm('確定要刪除此製程嗎？')) {
+                    this.processes = this.processes.filter(p => p.id !== processId);
+                    this.currentProcess = null;
+                    this.saveToLocalStorage();
+                    this.render();
+                }
+            },
+
+            loadSampleData() {
+                this.tempSteps = [
+                    { id: 1, name: 'Plasma Deoxidation + AOI', cycle_time: 15 },
+                    { id: 2, name: 'Bottom Plate Stacking', cycle_time: 10 },
+                    { id: 3, name: 'Bottom Plate Bonding (SP+JC)', cycle_time: 20 },
+                    { id: 4, name: 'Bottom Plate De-Stacking', cycle_time: 10 },
+                    { id: 5, name: 'Stretch measurement', cycle_time: 8 },
+                    { id: 6, name: 'Middle Plate Stacking', cycle_time: 10 },
+                    { id: 7, name: 'Middle Plate Bonding (BP+IM1+IM2)', cycle_time: 20 },
+                    { id: 8, name: 'Middle Plate De-Stacking', cycle_time: 10 },
+                    { id: 9, name: 'Base Plate Stacking', cycle_time: 10 },
+                    { id: 10, name: 'Base Plate Bonding (MP+OM1+OM2)', cycle_time: 25 },
+                    { id: 11, name: 'Laser Singulation (ColdPlate Base)', cycle_time: 30 },
+                    { id: 12, name: 'Grinding + Cleaning', cycle_time: 15 },
+                    { id: 13, name: 'Flatness measurement', cycle_time: 10 },
+                    { id: 14, name: 'De-tape', cycle_time: 8 }
+                ];
+                document.getElementById('processName').value = 'PCB多層板組裝(參考工藝)';
+                this.render();
+            },
+
+            clearAll() {
+                if (confirm('確定要清空所有數據嗎？此操作無法撤銷。')) {
+                    this.processes = [];
+                    this.tempSteps = [];
+                    this.currentProcess = null;
+                    this.saveToLocalStorage();
+                    this.render();
+                }
+            },
+
+            formatDateTime(date) {
+                return new Date(date).toLocaleString('zh-TW', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            },
+
+            formatTimeSpan(minutes) {
+                if (minutes < 60) return `${minutes} 分鐘`;
+                if (minutes < 1440) return `${(minutes / 60).toFixed(1)} 小時`;
+                return `${(minutes / 1440).toFixed(1)} 天`;
+            },
+
+            renderStepsList() {
+                const container = document.getElementById('stepsList');
+                
+                if (this.tempSteps.length === 0) {
+                    container.innerHTML = '<div class="empty-state">尚未新增站點</div>';
+                    return;
+                }
+
+                container.innerHTML = this.tempSteps.map((step, index) => `
+                    <div class="step-item">
+                        <div class="step-info">
+                            <div class="step-name">${index + 1}. ${step.name}</div>
+                            <div class="step-cycle">Cycle Time: ${step.cycle_time} 分鐘</div>
+                        </div>
+                        <div class="step-actions">
+                            <button class="danger" onclick="app.removeStep(${step.id})">刪除</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            renderProcessList() {
+                const container = document.getElementById('processList');
+                
+                if (this.processes.length === 0) {
+                    container.innerHTML = '<div class="empty-state">尚未保存任何製程</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>製程名稱</th>
+                                <th>投入量</th>
+                                <th>投入時間</th>
+                                <th>站點數</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${this.processes.map(p => `
+                                <tr>
+                                    <td>${p.name}</td>
+                                    <td>${p.input_quantity} 件</td>
+                                    <td>${this.formatDateTime(p.input_time)}</td>
+                                    <td>${p.steps.length}</td>
+                                    <td>
+                                        <button onclick="app.selectProcess(${p.id})" style="padding: 6px 12px; font-size: 0.85em; flex: none;">查看</button>
+                                        <button class="danger" onclick="app.deleteProcess(${p.id})" style="padding: 6px 12px; font-size: 0.85em; flex: none;">刪除</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            },
+
+            renderResult() {
+                const container = document.getElementById('resultContainer');
+                
+                if (!this.currentProcess) {
+                    container.innerHTML = '<div class="empty-state">請從左側選擇製程以查看時間表</div>';
+                    return;
+                }
+
+                const timeline = this.calculateTimeline(this.currentProcess);
+
+                let html = `
+                    <div class="summary-box">
+                        <h3>📊 製程概覽</h3>
+                        <div class="summary-row">
+                            <span class="summary-label">製程名稱:</span>
+                            <span class="summary-value">${this.currentProcess.name}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">投入量:</span>
+                            <span class="summary-value">${timeline.input_quantity} 件</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">投入時間:</span>
+                            <span class="summary-value">${this.formatDateTime(timeline.input_time)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">預計完成時間:</span>
+                            <span class="summary-value">${this.formatDateTime(timeline.completion_time)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">總耗時:</span>
+                            <span class="summary-value">${this.formatTimeSpan(timeline.total_duration_minutes)}</span>
+                        </div>
+                    </div>
+
+                    <div class="timeline">
+                        <h3 style="color: #333; margin-bottom: 15px;">⏱️ 各站點時程表</h3>
+                `;
+
+                timeline.steps.forEach((step, index) => {
+                    const duration = `${step.duration_minutes} 分鐘 (${step.duration_hours} 小時)`;
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-header">
+                                <span>${step.step_index}. ${step.step_name}</span>
+                                <span class="status-badge status-in-progress">進行中</span>
+                            </div>
+                            <div class="timeline-info">
+                                <div><strong>Cycle Time:</strong> ${step.cycle_time} 分鐘/件</div>
+                                <div><strong>投入量:</strong> ${step.quantity} 件</div>
+                                <div><strong>站點耗時:</strong> ${duration}</div>
+                                <div><strong>開始時間:</strong> ${this.formatDateTime(step.start_time)}</div>
+                                <div><strong>完成時間:</strong> ${this.formatDateTime(step.end_time)}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                container.innerHTML = html;
+            },
+
+            render() {
+                this.renderStepsList();
+                this.renderProcessList();
+                this.renderResult();
+            },
+
+            saveToLocalStorage() {
+                localStorage.setItem('productionLineData', JSON.stringify(this.processes));
+            },
+
+            loadProcesses() {
+                const data = localStorage.getItem('productionLineData');
+                this.processes = data ? JSON.parse(data) : [];
+                this.processes.forEach(p => {
+                    p.input_time = new Date(p.input_time);
+                    p.created_at = new Date(p.created_at);
+                });
+            }
+        };
+
+        // 初始化應用
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
