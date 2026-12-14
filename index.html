@@ -476,24 +476,86 @@
                 document.getElementById('inputTime').value = `${year}-${month}-${day}T${hours}:${minutes}`;
             },
 
-            addStep() {
-                const stepName = prompt('請輸入站點名稱:', '新站點');
-                if (!stepName) return;
+            showStepDialog(stepId = null) {
+                const step = stepId ? this.tempSteps.find(s => s.id === stepId) : null;
+                const isEdit = !!step;
+                
+                const name = prompt('請輸入站點名稱:', step?.name || '新站點');
+                if (!name) return;
 
-                const cycleTime = prompt('請輸入 Cycle Time (分鐘):', '10');
-                if (!cycleTime) return;
+                let days = 0, hours = 0, minutes = 0, seconds = 0;
+                
+                if (isEdit && step.cycle_time_obj) {
+                    days = step.cycle_time_obj.days || 0;
+                    hours = step.cycle_time_obj.hours || 0;
+                    minutes = step.cycle_time_obj.minutes || 0;
+                    seconds = step.cycle_time_obj.seconds || 0;
+                }
 
-                this.tempSteps.push({
-                    id: Date.now(),
-                    name: stepName,
-                    cycle_time: parseFloat(cycleTime)
-                });
+                const daysInput = prompt('天:', days);
+                if (daysInput === null) return;
+                days = parseInt(daysInput) || 0;
+
+                const hoursInput = prompt('時 (0-23):', hours);
+                if (hoursInput === null) return;
+                hours = parseInt(hoursInput) || 0;
+
+                const minutesInput = prompt('分 (0-59):', minutes);
+                if (minutesInput === null) return;
+                minutes = parseInt(minutesInput) || 0;
+
+                const secondsInput = prompt('秒 (0-59):', seconds);
+                if (secondsInput === null) return;
+                seconds = parseInt(secondsInput) || 0;
+
+                const totalSeconds = days * 86400 + hours * 3600 + minutes * 60 + seconds;
+                
+                if (totalSeconds <= 0) {
+                    alert('請輸入大於 0 的時間');
+                    return;
+                }
+
+                if (isEdit) {
+                    step.name = name;
+                    step.cycle_time = totalSeconds / 60;
+                    step.cycle_time_obj = { days, hours, minutes, seconds };
+                } else {
+                    this.tempSteps.push({
+                        id: Date.now(),
+                        name: name,
+                        cycle_time: totalSeconds / 60,
+                        cycle_time_obj: { days, hours, minutes, seconds }
+                    });
+                }
 
                 this.render();
             },
 
+            addStep() {
+                this.showStepDialog();
+            },
+
+            editStep(stepId) {
+                this.showStepDialog(stepId);
+            },
+
             removeStep(stepId) {
                 this.tempSteps = this.tempSteps.filter(s => s.id !== stepId);
+                this.render();
+            },
+
+            moveStep(stepId, direction) {
+                const index = this.tempSteps.findIndex(s => s.id === stepId);
+                if (index === -1) return;
+
+                if (direction === 'up' && index > 0) {
+                    [this.tempSteps[index], this.tempSteps[index - 1]] = 
+                    [this.tempSteps[index - 1], this.tempSteps[index]];
+                } else if (direction === 'down' && index < this.tempSteps.length - 1) {
+                    [this.tempSteps[index], this.tempSteps[index + 1]] = 
+                    [this.tempSteps[index + 1], this.tempSteps[index]];
+                }
+
                 this.render();
             },
 
@@ -576,20 +638,20 @@
 
             loadSampleData() {
                 this.tempSteps = [
-                    { id: 1, name: 'Plasma Deoxidation + AOI', cycle_time: 15 },
-                    { id: 2, name: 'Bottom Plate Stacking', cycle_time: 10 },
-                    { id: 3, name: 'Bottom Plate Bonding (SP+JC)', cycle_time: 20 },
-                    { id: 4, name: 'Bottom Plate De-Stacking', cycle_time: 10 },
-                    { id: 5, name: 'Stretch measurement', cycle_time: 8 },
-                    { id: 6, name: 'Middle Plate Stacking', cycle_time: 10 },
-                    { id: 7, name: 'Middle Plate Bonding (BP+IM1+IM2)', cycle_time: 20 },
-                    { id: 8, name: 'Middle Plate De-Stacking', cycle_time: 10 },
-                    { id: 9, name: 'Base Plate Stacking', cycle_time: 10 },
-                    { id: 10, name: 'Base Plate Bonding (MP+OM1+OM2)', cycle_time: 25 },
-                    { id: 11, name: 'Laser Singulation (ColdPlate Base)', cycle_time: 30 },
-                    { id: 12, name: 'Grinding + Cleaning', cycle_time: 15 },
-                    { id: 13, name: 'Flatness measurement', cycle_time: 10 },
-                    { id: 14, name: 'De-tape', cycle_time: 8 }
+                    { id: 1, name: 'Plasma Deoxidation + AOI', cycle_time: 15, cycle_time_obj: { days: 0, hours: 0, minutes: 15, seconds: 0 } },
+                    { id: 2, name: 'Bottom Plate Stacking', cycle_time: 10, cycle_time_obj: { days: 0, hours: 0, minutes: 10, seconds: 0 } },
+                    { id: 3, name: 'Bottom Plate Bonding (SP+JC)', cycle_time: 20, cycle_time_obj: { days: 0, hours: 0, minutes: 20, seconds: 0 } },
+                    { id: 4, name: 'Bottom Plate De-Stacking', cycle_time: 10, cycle_time_obj: { days: 0, hours: 0, minutes: 10, seconds: 0 } },
+                    { id: 5, name: 'Stretch measurement', cycle_time: 8, cycle_time_obj: { days: 0, hours: 0, minutes: 8, seconds: 0 } },
+                    { id: 6, name: 'Middle Plate Stacking', cycle_time: 10, cycle_time_obj: { days: 0, hours: 0, minutes: 10, seconds: 0 } },
+                    { id: 7, name: 'Middle Plate Bonding (BP+IM1+IM2)', cycle_time: 20, cycle_time_obj: { days: 0, hours: 0, minutes: 20, seconds: 0 } },
+                    { id: 8, name: 'Middle Plate De-Stacking', cycle_time: 10, cycle_time_obj: { days: 0, hours: 0, minutes: 10, seconds: 0 } },
+                    { id: 9, name: 'Base Plate Stacking', cycle_time: 10, cycle_time_obj: { days: 0, hours: 0, minutes: 10, seconds: 0 } },
+                    { id: 10, name: 'Base Plate Bonding (MP+OM1+OM2)', cycle_time: 25, cycle_time_obj: { days: 0, hours: 0, minutes: 25, seconds: 0 } },
+                    { id: 11, name: 'Laser Singulation (ColdPlate Base)', cycle_time: 30, cycle_time_obj: { days: 0, hours: 0, minutes: 30, seconds: 0 } },
+                    { id: 12, name: 'Grinding + Cleaning', cycle_time: 15, cycle_time_obj: { days: 0, hours: 0, minutes: 15, seconds: 0 } },
+                    { id: 13, name: 'Flatness measurement', cycle_time: 10, cycle_time_obj: { days: 0, hours: 0, minutes: 10, seconds: 0 } },
+                    { id: 14, name: 'De-tape', cycle_time: 8, cycle_time_obj: { days: 0, hours: 0, minutes: 8, seconds: 0 } }
                 ];
                 document.getElementById('processName').value = 'PCB多層板組裝(參考工藝)';
                 this.render();
@@ -622,6 +684,19 @@
                 return `${(minutes / 1440).toFixed(1)} 天`;
             },
 
+            formatCycleTime(step) {
+                if (!step.cycle_time_obj) {
+                    return `${step.cycle_time} 分鐘`;
+                }
+                const { days, hours, minutes, seconds } = step.cycle_time_obj;
+                const parts = [];
+                if (days > 0) parts.push(`${days}天`);
+                if (hours > 0) parts.push(`${hours}小時`);
+                if (minutes > 0) parts.push(`${minutes}分鐘`);
+                if (seconds > 0) parts.push(`${seconds}秒`);
+                return parts.length > 0 ? parts.join(' ') : '0';
+            },
+
             renderStepsList() {
                 const container = document.getElementById('stepsList');
                 
@@ -634,10 +709,13 @@
                     <div class="step-item">
                         <div class="step-info">
                             <div class="step-name">${index + 1}. ${step.name}</div>
-                            <div class="step-cycle">Cycle Time: ${step.cycle_time} 分鐘</div>
+                            <div class="step-cycle">Cycle Time: ${this.formatCycleTime(step)}</div>
                         </div>
                         <div class="step-actions">
-                            <button class="danger" onclick="app.removeStep(${step.id})">刪除</button>
+                            ${index > 0 ? `<button onclick="app.moveStep(${step.id}, 'up')" title="上移">⬆️</button>` : ''}
+                            ${index < this.tempSteps.length - 1 ? `<button onclick="app.moveStep(${step.id}, 'down')" title="下移">⬇️</button>` : ''}
+                            <button onclick="app.editStep(${step.id})" title="編輯">✏️ 編輯</button>
+                            <button class="danger" onclick="app.removeStep(${step.id})" title="刪除">🗑️ 刪除</button>
                         </div>
                     </div>
                 `).join('');
@@ -721,6 +799,10 @@
 
                 timeline.steps.forEach((step, index) => {
                     const duration = `${step.duration_minutes} 分鐘 (${step.duration_hours} 小時)`;
+                    const cycleTimeDisplay = this.currentProcess.steps[index]?.cycle_time_obj 
+                        ? this.formatCycleTime(this.currentProcess.steps[index])
+                        : `${step.cycle_time} 分鐘/件`;
+                    
                     html += `
                         <div class="timeline-item">
                             <div class="timeline-header">
@@ -728,7 +810,7 @@
                                 <span class="status-badge status-in-progress">進行中</span>
                             </div>
                             <div class="timeline-info">
-                                <div><strong>Cycle Time:</strong> ${step.cycle_time} 分鐘/件</div>
+                                <div><strong>Cycle Time:</strong> ${cycleTimeDisplay}/件</div>
                                 <div><strong>投入量:</strong> ${step.quantity} 件</div>
                                 <div><strong>站點耗時:</strong> ${duration}</div>
                                 <div><strong>開始時間:</strong> ${this.formatDateTime(step.start_time)}</div>
