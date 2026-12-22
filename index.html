@@ -442,12 +442,14 @@
             cursor: pointer;
             transition: all 0.2s;
             position: relative;
-            min-width: 80px;
+            min-width: 100px;
+            padding: 0;
+            vertical-align: middle;
+            background: white;
         }
 
         .progress-cell:hover {
             background: #e8eef7;
-            transform: scale(1.05);
         }
 
         .progress-bar {
@@ -964,6 +966,22 @@
                 return null;
             },
 
+            getStepAtDate(timeline, date) {
+                const dayStart = new Date(date);
+                dayStart.setHours(0, 0, 0, 0);
+                const dayEnd = new Date(date);
+                dayEnd.setHours(23, 59, 59, 999);
+
+                for (const step of timeline.steps) {
+                    const stepStart = new Date(step.start_time);
+                    const stepEnd = new Date(step.end_time);
+                    if (stepStart <= dayEnd && stepEnd >= dayStart) {
+                        return step;
+                    }
+                }
+                return null;
+            },
+
             renderDashboard() {
                 const container = document.getElementById('dashboardContainer');
 
@@ -1002,32 +1020,17 @@
                 this.processes.forEach(process => {
                     html += `<tr><td>${process.name}</td>`;
                     const timeline = this.calculateTimeline(process);
-                    const inputTime = new Date(process.input_time);
-                    const completionTime = new Date(timeline.completion_time);
 
                     dates.forEach(date => {
-                        const dayStart = new Date(date);
-                        dayStart.setHours(0, 0, 0, 0);
-                        const dayEnd = new Date(date);
-                        dayEnd.setHours(23, 59, 59, 999);
-
-                        let progress = 0;
-                        if (dayEnd < inputTime) {
-                            progress = 0;
-                        } else if (dayStart >= completionTime) {
-                            progress = 100;
-                        } else if (dayStart >= inputTime && dayEnd <= completionTime) {
-                            progress = 50;
-                        } else if (dayStart < inputTime && dayEnd > inputTime) {
-                            progress = 25;
-                        } else if (dayStart < completionTime && dayEnd > completionTime) {
-                            progress = 75;
+                        const step = this.getStepAtDate(timeline, date);
+                        
+                        if (!step) {
+                            html += `<td class="progress-cell" style="background: #f0f0f0; color: #999;">-</td>`;
+                        } else {
+                            html += `<td class="progress-cell" onclick="app.showProgressDetail('${process.id}', '${date.toISOString().split('T')[0]}')">
+                                <div style="font-size: 0.85em; padding: 8px; cursor: pointer; word-break: break-word;">${step.step_name}</div>
+                            </td>`;
                         }
-
-                        const className = progress === 0 ? 'progress-0' : progress === 25 ? 'progress-25' : progress === 50 ? 'progress-50' : progress === 75 ? 'progress-75' : 'progress-100';
-                        html += `<td class="progress-cell" onclick="app.showProgressDetail('${process.id}', '${date.toISOString().split('T')[0]}')">
-                            <div class="progress-bar ${className}">${progress}%</div>
-                        </td>`;
                     });
 
                     html += '</tr>';
