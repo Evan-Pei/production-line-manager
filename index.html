@@ -19,7 +19,7 @@
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1600px;
             margin: 0 auto;
             background: white;
             border-radius: 12px;
@@ -44,11 +44,56 @@
             font-size: 1.1em;
         }
 
+        .tabs-container {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid #dee2e6;
+            background: #f8f9fa;
+            padding: 0 30px;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 1em;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
         .content {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 30px;
-            padding: 30px;
         }
 
         @media (max-width: 1200px) {
@@ -331,39 +376,6 @@
             opacity: 0.5;
         }
 
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #dee2e6;
-            overflow-x: auto;
-        }
-
-        .tab-button {
-            padding: 12px 20px;
-            background: none;
-            border: none;
-            border-bottom: 3px solid transparent;
-            color: #666;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            white-space: nowrap;
-        }
-
-        .tab-button.active {
-            color: #667eea;
-            border-bottom-color: #667eea;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
         .success-message {
             background: #d4edda;
             color: #155724;
@@ -381,6 +393,163 @@
             margin-bottom: 15px;
             border-left: 4px solid #dc3545;
         }
+
+        /* 進度表格樣式 */
+        .progress-table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .progress-table {
+            border-collapse: collapse;
+            background: white;
+            width: 100%;
+            min-width: 800px;
+        }
+
+        .progress-table th,
+        .progress-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .progress-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .progress-table td:first-child,
+        .progress-table th:first-child {
+            position: sticky;
+            left: 0;
+            background: #f8f9fa;
+            font-weight: 500;
+            z-index: 9;
+        }
+
+        .progress-table th:first-child {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-cell {
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            min-width: 80px;
+        }
+
+        .progress-cell:hover {
+            background: #e8eef7;
+            transform: scale(1.05);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .progress-0 { background: #e9ecef; color: #333; }
+        .progress-25 { background: #ff9f43; }
+        .progress-50 { background: #ffa502; }
+        .progress-75 { background: #fd7272; }
+        .progress-100 { background: #28a745; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .progress-info {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .progress-info-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .progress-info-value {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .date-range-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .date-range-input input {
+            flex: 1;
+        }
+
+        .date-range-input button {
+            padding: 10px 15px;
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
@@ -390,67 +559,113 @@
             <p>根據站點Cycle Time和投入量，精確計算完成時間</p>
         </header>
 
-        <div class="content">
-            <!-- 左側：配置部分 -->
-            <div>
-                <!-- 製程配置 -->
-                <section>
-                    <h2>⚙️ 製程配置</h2>
-                    
-                    <div class="form-group">
-                        <label>製程名稱</label>
-                        <input type="text" id="processName" placeholder="例：PCB組裝製程" value="PCB組裝製程">
-                    </div>
+        <div class="tabs-container">
+            <button class="tab-button active" onclick="app.switchTab('dashboard')">📊 進度儀表板</button>
+            <button class="tab-button" onclick="app.switchTab('configuration')">⚙️ 製程配置</button>
+            <button class="tab-button" onclick="app.switchTab('processes')">📋 製程管理</button>
+        </div>
 
-                    <div class="form-group">
-                        <label>投入數量 (件)</label>
-                        <input type="number" id="inputQuantity" placeholder="例：100" value="100" min="1">
-                    </div>
+        <!-- 進度儀表板標簽 -->
+        <div id="dashboard" class="tab-content active">
+            <div style="padding: 30px;">
+                <h2 style="color: #333; margin-bottom: 20px; font-size: 1.5em;">📈 生產進度管理表</h2>
+                
+                <div class="date-range-input">
+                    <label style="white-space: nowrap; margin: 0;">自動計算日期範圍</label>
+                    <button onclick="app.refreshDashboard()" class="secondary" style="flex: 0 0 auto;">🔄 刷新</button>
+                </div>
 
-                    <div class="form-group">
-                        <label>投入時間</label>
-                        <input type="datetime-local" id="inputTime" value="">
-                    </div>
-
-                    <div class="button-group">
-                        <button onclick="app.addStep()">+ 新增站點</button>
-                    </div>
-                </section>
-
-                <!-- 製程站點管理 -->
-                <section style="margin-top: 20px;">
-                    <h2>📍 製程站點列表</h2>
-                    <div id="stepsList" class="steps-container">
-                        <div class="empty-state">尚未新增站點</div>
-                    </div>
-                </section>
-
-                <!-- 操作按鈕 -->
-                <div class="button-group" style="margin-top: 20px;">
-                    <button onclick="app.saveProcess()">💾 保存配置</button>
-                    <button class="secondary" onclick="app.loadSampleData()">📋 載入範例</button>
-                    <button class="danger" onclick="app.clearAll()">🗑️ 清空全部</button>
+                <div id="dashboardContainer">
+                    <div class="empty-state">尚未保存任何製程，請先在「製程配置」標籤中新增製程</div>
                 </div>
             </div>
+        </div>
 
-            <!-- 右側：結果顯示部分 -->
-            <div>
-                <!-- 製程列表 -->
+        <!-- 配置標簽 -->
+        <div id="configuration" class="tab-content">
+            <div class="content">
+                <!-- 左側：配置部分 -->
+                <div>
+                    <!-- 製程配置 -->
+                    <section>
+                        <h2>⚙️ 製程配置</h2>
+                        
+                        <div class="form-group">
+                            <label>製程名稱</label>
+                            <input type="text" id="processName" placeholder="例：PCB組裝製程" value="PCB組裝製程">
+                        </div>
+
+                        <div class="form-group">
+                            <label>投入數量 (件)</label>
+                            <input type="number" id="inputQuantity" placeholder="例：100" value="100" min="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>投入時間</label>
+                            <input type="datetime-local" id="inputTime" value="">
+                        </div>
+
+                        <div class="button-group">
+                            <button onclick="app.addStep()">+ 新增站點</button>
+                        </div>
+                    </section>
+
+                    <!-- 製程站點管理 -->
+                    <section style="margin-top: 20px;">
+                        <h2>📍 製程站點列表</h2>
+                        <div id="stepsList" class="steps-container">
+                            <div class="empty-state">尚未新增站點</div>
+                        </div>
+                    </section>
+
+                    <!-- 操作按鈕 -->
+                    <div class="button-group" style="margin-top: 20px;">
+                        <button onclick="app.saveProcess()">💾 保存配置</button>
+                        <button class="secondary" onclick="app.loadSampleData()">📋 載入範例</button>
+                        <button class="danger" onclick="app.clearAll()">🗑️ 清空全部</button>
+                    </div>
+                </div>
+
+                <!-- 右側：結果顯示部分 -->
+                <div>
+                    <!-- 製程列表 -->
+                    <section>
+                        <h2>📊 已保存的製程</h2>
+                        <div id="processList" class="table-container">
+                            <div class="empty-state">尚未保存任何製程</div>
+                        </div>
+                    </section>
+
+                    <!-- 結果顯示 -->
+                    <section style="margin-top: 20px;">
+                        <h2>📈 製程時間表</h2>
+                        <div id="resultContainer">
+                            <div class="empty-state">請先保存配置並選擇製程</div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- 製程管理標簽 -->
+        <div id="processes" class="tab-content">
+            <div style="padding: 30px;">
+                <h2 style="color: #333; margin-bottom: 20px; font-size: 1.5em;">📋 製程管理</h2>
                 <section>
-                    <h2>📊 已保存的製程</h2>
-                    <div id="processList" class="table-container">
+                    <div id="processListDetail" class="table-container">
                         <div class="empty-state">尚未保存任何製程</div>
                     </div>
                 </section>
-
-                <!-- 結果顯示 -->
-                <section style="margin-top: 20px;">
-                    <h2>📈 製程時間表</h2>
-                    <div id="resultContainer">
-                        <div class="empty-state">請先保存配置並選擇製程</div>
-                    </div>
-                </section>
             </div>
+        </div>
+    </div>
+
+    <!-- 進度詳情彈窗 -->
+    <div id="progressModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="app.closeModal()">&times;</span>
+            <div class="modal-header">製程進度詳情</div>
+            <div id="modalBody"></div>
         </div>
     </div>
 
@@ -459,11 +674,33 @@
             processes: [],
             currentProcess: null,
             tempSteps: [],
+            currentTab: 'dashboard',
 
             init() {
                 this.loadProcesses();
                 this.setDefaultDateTime();
                 this.render();
+            },
+
+            switchTab(tabName) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(el => {
+                    el.classList.remove('active');
+                });
+                document.querySelectorAll('.tab-button').forEach(el => {
+                    el.classList.remove('active');
+                });
+
+                // Show selected tab
+                document.getElementById(tabName).classList.add('active');
+                event.target.classList.add('active');
+                this.currentTab = tabName;
+
+                if (tabName === 'dashboard') {
+                    this.renderDashboard();
+                } else if (tabName === 'processes') {
+                    this.renderProcessListDetail();
+                }
             },
 
             setDefaultDateTime() {
@@ -697,6 +934,170 @@
                 return parts.length > 0 ? parts.join(' ') : '0';
             },
 
+            getProgressPercentage(process) {
+                const timeline = this.calculateTimeline(process);
+                const now = new Date();
+                const inputTime = new Date(process.input_time);
+                const completionTime = new Date(timeline.completion_time);
+
+                if (now < inputTime) {
+                    return 0;
+                }
+                if (now >= completionTime) {
+                    return 100;
+                }
+
+                const totalDuration = completionTime.getTime() - inputTime.getTime();
+                const elapsedDuration = now.getTime() - inputTime.getTime();
+                return Math.round((elapsedDuration / totalDuration) * 100);
+            },
+
+            getCurrentStep(process) {
+                const timeline = this.calculateTimeline(process);
+                const now = new Date();
+
+                for (const step of timeline.steps) {
+                    if (now >= new Date(step.start_time) && now < new Date(step.end_time)) {
+                        return step;
+                    }
+                }
+                return null;
+            },
+
+            renderDashboard() {
+                const container = document.getElementById('dashboardContainer');
+
+                if (this.processes.length === 0) {
+                    container.innerHTML = '<div class="empty-state">尚未保存任何製程，請先在「製程配置」標籤中新增製程</div>';
+                    return;
+                }
+
+                // Calculate date range
+                let minDate = null, maxDate = null;
+                this.processes.forEach(process => {
+                    const timeline = this.calculateTimeline(process);
+                    const inputTime = new Date(process.input_time);
+                    const completionTime = new Date(timeline.completion_time);
+
+                    if (!minDate || inputTime < minDate) minDate = inputTime;
+                    if (!maxDate || completionTime > maxDate) maxDate = completionTime;
+                });
+
+                // Generate date array
+                const dates = [];
+                const currentDate = new Date(minDate);
+                while (currentDate <= maxDate) {
+                    dates.push(new Date(currentDate));
+                    currentDate.setDate(currentDate.getDate() + 1);
+                }
+
+                // Build table
+                let html = '<div class="progress-table-wrapper"><table class="progress-table"><thead><tr><th>製程名稱</th>';
+                dates.forEach(date => {
+                    const dateStr = date.toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit' });
+                    html += `<th>${dateStr}</th>`;
+                });
+                html += '</tr></thead><tbody>';
+
+                this.processes.forEach(process => {
+                    html += `<tr><td>${process.name}</td>`;
+                    const timeline = this.calculateTimeline(process);
+                    const inputTime = new Date(process.input_time);
+                    const completionTime = new Date(timeline.completion_time);
+
+                    dates.forEach(date => {
+                        const dayStart = new Date(date);
+                        dayStart.setHours(0, 0, 0, 0);
+                        const dayEnd = new Date(date);
+                        dayEnd.setHours(23, 59, 59, 999);
+
+                        let progress = 0;
+                        if (dayEnd < inputTime) {
+                            progress = 0;
+                        } else if (dayStart >= completionTime) {
+                            progress = 100;
+                        } else if (dayStart >= inputTime && dayEnd <= completionTime) {
+                            progress = 50;
+                        } else if (dayStart < inputTime && dayEnd > inputTime) {
+                            progress = 25;
+                        } else if (dayStart < completionTime && dayEnd > completionTime) {
+                            progress = 75;
+                        }
+
+                        const className = progress === 0 ? 'progress-0' : progress === 25 ? 'progress-25' : progress === 50 ? 'progress-50' : progress === 75 ? 'progress-75' : 'progress-100';
+                        html += `<td class="progress-cell" onclick="app.showProgressDetail('${process.id}', '${date.toISOString().split('T')[0]}')">
+                            <div class="progress-bar ${className}">${progress}%</div>
+                        </td>`;
+                    });
+
+                    html += '</tr>';
+                });
+
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+            },
+
+            showProgressDetail(processId, date) {
+                const process = this.processes.find(p => p.id == processId);
+                if (!process) return;
+
+                const timeline = this.calculateTimeline(process);
+                const selectedDate = new Date(date);
+                selectedDate.setHours(0, 0, 0, 0);
+                const dayEnd = new Date(date);
+                dayEnd.setHours(23, 59, 59, 999);
+
+                let html = `<div class="progress-info">
+                    <div class="progress-info-label">📌 製程名稱</div>
+                    <div class="progress-info-value">${process.name}</div>
+                </div>
+
+                <div class="progress-info">
+                    <div class="progress-info-label">📅 日期</div>
+                    <div class="progress-info-value">${selectedDate.toLocaleDateString('zh-TW')}</div>
+                </div>
+
+                <div class="progress-info">
+                    <div class="progress-info-label">📊 該日期進度</div>
+                    <div class="progress-info-value">
+                        <strong>投入時間：</strong> ${this.formatDateTime(process.input_time)}<br>
+                        <strong>完成時間：</strong> ${this.formatDateTime(timeline.completion_time)}<br>
+                        <strong>總耗時：</strong> ${this.formatTimeSpan(timeline.total_duration_minutes)}
+                    </div>
+                </div>
+
+                <div class="progress-info">
+                    <div class="progress-info-label">🔧 該日期的工作站點</div>
+                    <div class="progress-info-value">`;
+
+                const relevantSteps = timeline.steps.filter(step => {
+                    const stepStart = new Date(step.start_time);
+                    const stepEnd = new Date(step.end_time);
+                    return (stepStart <= dayEnd && stepEnd >= selectedDate);
+                });
+
+                if (relevantSteps.length === 0) {
+                    html += '<em style="color: #999;">該日期無生產活動</em>';
+                } else {
+                    relevantSteps.forEach(step => {
+                        html += `${step.step_index}. ${step.step_name}<br>`;
+                    });
+                }
+
+                html += '</div></div>';
+
+                document.getElementById('modalBody').innerHTML = html;
+                document.getElementById('progressModal').classList.add('active');
+            },
+
+            closeModal() {
+                document.getElementById('progressModal').classList.remove('active');
+            },
+
+            refreshDashboard() {
+                this.renderDashboard();
+            },
+
             renderStepsList() {
                 const container = document.getElementById('stepsList');
                 
@@ -753,6 +1154,49 @@
                                     </td>
                                 </tr>
                             `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            },
+
+            renderProcessListDetail() {
+                const container = document.getElementById('processListDetail');
+                
+                if (this.processes.length === 0) {
+                    container.innerHTML = '<div class="empty-state">尚未保存任何製程</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>製程名稱</th>
+                                <th>投入量</th>
+                                <th>投入時間</th>
+                                <th>完成時間</th>
+                                <th>進度</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${this.processes.map(p => {
+                                const timeline = this.calculateTimeline(p);
+                                const progress = this.getProgressPercentage(p);
+                                return `
+                                    <tr>
+                                        <td>${p.name}</td>
+                                        <td>${p.input_quantity} 件</td>
+                                        <td>${this.formatDateTime(p.input_time)}</td>
+                                        <td>${this.formatDateTime(timeline.completion_time)}</td>
+                                        <td><strong>${progress}%</strong></td>
+                                        <td>
+                                            <button onclick="app.selectProcess(${p.id})" style="padding: 6px 12px; font-size: 0.85em; flex: none;">查看</button>
+                                            <button class="danger" onclick="app.deleteProcess(${p.id})" style="padding: 6px 12px; font-size: 0.85em; flex: none;">刪除</button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
                         </tbody>
                     </table>
                 `;
@@ -828,6 +1272,9 @@
                 this.renderStepsList();
                 this.renderProcessList();
                 this.renderResult();
+                if (this.currentTab === 'processes') {
+                    this.renderProcessListDetail();
+                }
             },
 
             saveToLocalStorage() {
