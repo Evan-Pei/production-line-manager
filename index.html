@@ -653,6 +653,11 @@
         <div id="processes" class="tab-content">
             <div style="padding: 30px;">
                 <h2 style="color: #333; margin-bottom: 20px; font-size: 1.5em;">📋 製程管理</h2>
+                <div class="button-group" style="margin-bottom: 20px;">
+                    <button class="secondary" onclick="app.downloadExcelSample()">📥 下載 Excel 範例</button>
+                    <button onclick="document.getElementById('excelFile').click()">📤 匯入 Excel</button>
+                    <input type="file" id="excelFile" accept=".xlsx" style="display: none;" onchange="app.importExcel(this)">
+                </div>
                 <section>
                     <div id="processListDetail" class="table-container">
                         <div class="empty-state">尚未保存任何製程</div>
@@ -671,12 +676,127 @@
         </div>
     </div>
 
+    <script src="vendor/exceljs.min.js"></script>
     <script>
         const app = {
             processes: [],
             currentProcess: null,
             tempSteps: [],
             currentTab: 'dashboard',
+            excelHeaders: ['製程名稱', '投入數量', '投入時間', '站點名稱', 'Cycle Time (秒)'],
+
+            escapeHtml(value) {
+                return String(value).replace(/[&<>"']/g, char => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[char]);
+            },
+
+            async downloadExcelSample() {
+                try {
+                    if (typeof ExcelJS === 'undefined') throw new Error('無法載入 Excel 元件');
+                    const workbook = new ExcelJS.Workbook();
+                    const sheet = workbook.addWorksheet('製程');
+                    sheet.addRow(this.excelHeaders);
+                    sheet.addRow(['PCB組裝製程', 100, '2026-01-01 08:00', '組裝', 900]);
+                    sheet.addRow(['PCB組裝製程', 100, '2026-01-01 08:00', '檢驗', 600]);
+                    sheet.columns.forEach(column => { column.width = 22; });
+                    const buffer = await workbook.xlsx.writeBuffer();
+                    const url = URL.createObjectURL(new Blob([buffer], {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    }));
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = '製程匯入範例.xlsx';
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                } catch (error) {
+                    alert(`下載範例失敗：${error.message}`);
+                }
+            },
+
+            parseExcelDate(value) {
+                if (value instanceof Date && !isNaN(value)) {
+                    value = `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, '0')}-${String(value.getUTCDate()).padStart(2, '0')} ${String(value.getUTCHours()).padStart(2, '0')}:${String(value.getUTCMinutes()).padStart(2, '0')}:${String(value.getUTCSeconds()).padStart(2, '0')}`;
+                }
+                if (typeof value !== 'string') return null;
+                const match = value.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+                if (!match) return null;
+                const [, year, month, day, hour, minute, second = '0'] = match;
+                const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+                if (date.getFullYear() !== Number(year) || date.getMonth() !== Number(month) - 1 ||
+                    date.getDate() !== Number(day) || date.getHours() !== Number(hour) ||
+                    date.getMinutes() !== Number(minute) || date.getSeconds() !== Number(second)) return null;
+                return date;
+            },
+
+            async importExcel(input) {
+                const file = input.files[0];
+                if (!file) return;
+                try {
+                    if (typeof ExcelJS === 'undefined') throw new Error('無法載入 Excel 元件');
+                    if (!/\.xlsx$/i.test(file.name)) throw new Error('請選擇 .xlsx 檔案');
+                    if (file.size > 5 * 1024 * 1024) throw new Error('檔案大小不可超過 5 MB');
+                    const workbook = new ExcelJS.Workbook();
+                    await workbook.xlsx.load(await file.arrayBuffer());
+                    const sheet = workbook.worksheets[0];
+                    if (!sheet || sheet.rowCount > 5001 || sheet.columnCount > 5 ||
+                        this.excelHeaders.some((header, index) => sheet.getRow(1).getCell(index + 1).value !== header)) {
+                        throw new Error('格式不正確，請使用範例檔案；最多支援 5000 筆站點');
+                    }
+                    const groups = new Map();
+                    for (let rowNumber = 2; rowNumber <= sheet.rowCount; rowNumber++) {
+                        const row = sheet.getRow(rowNumber);
+                        const values = this.excelHeaders.map((_, index) => row.getCell(index + 1).value);
+                        if (values.every(value => value === null || value === '')) continue;
+                        const [name, quantity, time, stepName, seconds] = values;
+                        const date = this.parseExcelDate(time);
+                        if (typeof name !== 'string' || !name.trim() ||
+                            typeof stepName !== 'string' || !stepName.trim() ||
+                            !Number.isSafeInteger(quantity) || quantity <= 0 ||
+                            !Number.isSafeInteger(seconds) || seconds <= 0 || !date) {
+                            throw new Error(`第 ${rowNumber} 列資料無效：請確認名稱、正整數數量及秒數，並使用 YYYY-MM-DD HH:mm 日期格式`);
+                        }
+                        const key = name.trim();
+                        let process = groups.get(key);
+                        if (!process) {
+                            process = { name: key, input_quantity: quantity, input_time: date, steps: [] };
+                            groups.set(key, process);
+                        } else if (process.input_quantity !== quantity || process.input_time.getTime() !== date.getTime()) {
+                            throw new Error(`第 ${rowNumber} 列：相同製程名稱的投入數量及時間必須一致`);
+                        }
+                        process.steps.push({
+                            id: process.steps.length + 1,
+                            name: stepName.trim(),
+                            cycle_time: seconds / 60,
+                            cycle_time_obj: {
+                                days: Math.floor(seconds / 86400),
+                                hours: Math.floor(seconds % 86400 / 3600),
+                                minutes: Math.floor(seconds % 3600 / 60),
+                                seconds: seconds % 60
+                            }
+                        });
+                    }
+                    if (!groups.size) throw new Error('檔案中沒有可匯入的站點');
+                    let id = Math.max(Date.now(), ...this.processes.map(process => process.id + 1));
+                    const imported = Array.from(groups.values(), process => ({
+                        ...process, id: id++, created_at: new Date()
+                    }));
+                    for (const process of imported) {
+                        if (!Number.isFinite(this.calculateTimeline(process).completion_time.getTime())) {
+                            throw new Error(`製程「${process.name}」的完成時間超出可計算範圍`);
+                        }
+                    }
+                    const updated = [...imported, ...this.processes];
+                    localStorage.setItem('productionLineData', JSON.stringify(updated));
+                    this.processes = updated;
+                    this.render();
+                    alert(`✅ 已匯入 ${imported.length} 個製程`);
+                } catch (error) {
+                    alert(`匯入失敗：${error.message}`);
+                } finally {
+                    input.value = '';
+                }
+            },
 
             init() {
                 this.loadProcesses();
@@ -1018,7 +1138,7 @@
                 html += '</tr></thead><tbody>';
 
                 this.processes.forEach(process => {
-                    html += `<tr><td>${process.name}</td>`;
+                    html += `<tr><td>${this.escapeHtml(process.name)}</td>`;
                     const timeline = this.calculateTimeline(process);
 
                     dates.forEach(date => {
@@ -1028,7 +1148,7 @@
                             html += `<td class="progress-cell" style="background: #f0f0f0; color: #999;">-</td>`;
                         } else {
                             html += `<td class="progress-cell" onclick="app.showProgressDetail('${process.id}', '${date.toISOString().split('T')[0]}')">
-                                <div style="font-size: 0.85em; padding: 8px; cursor: pointer; word-break: break-word;">${step.step_name}</div>
+                                <div style="font-size: 0.85em; padding: 8px; cursor: pointer; word-break: break-word;">${this.escapeHtml(step.step_name)}</div>
                             </td>`;
                         }
                     });
@@ -1052,7 +1172,7 @@
 
                 let html = `<div class="progress-info">
                     <div class="progress-info-label">📌 製程名稱</div>
-                    <div class="progress-info-value">${process.name}</div>
+                    <div class="progress-info-value">${this.escapeHtml(process.name)}</div>
                 </div>
 
                 <div class="progress-info">
@@ -1083,7 +1203,7 @@
                     html += '<em style="color: #999;">該日期無生產活動</em>';
                 } else {
                     relevantSteps.forEach(step => {
-                        html += `${step.step_index}. ${step.step_name}<br>`;
+                        html += `${step.step_index}. ${this.escapeHtml(step.step_name)}<br>`;
                     });
                 }
 
@@ -1112,7 +1232,7 @@
                 container.innerHTML = this.tempSteps.map((step, index) => `
                     <div class="step-item">
                         <div class="step-info">
-                            <div class="step-name">${index + 1}. ${step.name}</div>
+                            <div class="step-name">${index + 1}. ${this.escapeHtml(step.name)}</div>
                             <div class="step-cycle">Cycle Time: ${this.formatCycleTime(step)}</div>
                         </div>
                         <div class="step-actions">
@@ -1147,7 +1267,7 @@
                         <tbody>
                             ${this.processes.map(p => `
                                 <tr>
-                                    <td>${p.name}</td>
+                                    <td>${this.escapeHtml(p.name)}</td>
                                     <td>${p.input_quantity} 件</td>
                                     <td>${this.formatDateTime(p.input_time)}</td>
                                     <td>${p.steps.length}</td>
@@ -1188,7 +1308,7 @@
                                 const progress = this.getProgressPercentage(p);
                                 return `
                                     <tr>
-                                        <td>${p.name}</td>
+                                        <td>${this.escapeHtml(p.name)}</td>
                                         <td>${p.input_quantity} 件</td>
                                         <td>${this.formatDateTime(p.input_time)}</td>
                                         <td>${this.formatDateTime(timeline.completion_time)}</td>
@@ -1220,7 +1340,7 @@
                         <h3>📊 製程概覽</h3>
                         <div class="summary-row">
                             <span class="summary-label">製程名稱:</span>
-                            <span class="summary-value">${this.currentProcess.name}</span>
+                            <span class="summary-value">${this.escapeHtml(this.currentProcess.name)}</span>
                         </div>
                         <div class="summary-row">
                             <span class="summary-label">投入量:</span>
@@ -1253,7 +1373,7 @@
                     html += `
                         <div class="timeline-item">
                             <div class="timeline-header">
-                                <span>${step.step_index}. ${step.step_name}</span>
+                                <span>${step.step_index}. ${this.escapeHtml(step.step_name)}</span>
                                 <span class="status-badge status-in-progress">進行中</span>
                             </div>
                             <div class="timeline-info">
